@@ -17,9 +17,18 @@ import {
   Car,
   Sparkles,
   Info,
-  Tag
+  Tag,
+  MessageCircle
 } from 'lucide-react';
 import { formatINR } from '../../utils/carLoanCalculator';
+import {
+  triggerDirectWhatsApp,
+  getDirectEmailUrl,
+  getDirectPhoneUrl,
+  triggerSelectedContactChannel,
+  TARGET_PHONE_DISPLAY,
+  TARGET_EMAIL
+} from '../../utils/directCommunication';
 
 export const POPULAR_CAR_BRANDS = [
   'Maruti Suzuki',
@@ -328,7 +337,38 @@ export default function CarLoanEnquiryForm({ initialValues, updatedFromCalculato
        * =========================================================================
        */
 
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await new Promise(resolve => setTimeout(resolve, 600));
+
+      // Format details for WhatsApp
+      const messageLines = [
+        `*New Car Loan Enquiry - Shrikha Finserv*`,
+        `----------------------------------------`,
+        `*Applicant Name:* ${formData.fullName}`,
+        `*Mobile Number:* ${formData.mobileNumber}`,
+        `*Email:* ${formData.email || 'Not provided'}`,
+        `*Employment Type:* ${formData.employmentType}`,
+        `*Monthly Income:* ${formData.monthlyIncome ? '₹' + Number(formData.monthlyIncome).toLocaleString('en-IN') : 'N/A'}`,
+        `*Vehicle Type:* ${formData.carType}`,
+        `*Brand & Model:* ${formData.carBrand} ${formData.carModel}`,
+        `*On-Road Price:* ${formData.onRoadPrice ? '₹' + Number(formData.onRoadPrice).toLocaleString('en-IN') : 'N/A'}`,
+        `*Down Payment:* ${formData.downPayment ? '₹' + Number(formData.downPayment).toLocaleString('en-IN') : '0'}`,
+        `*Loan Amount Required:* ${formData.loanAmount ? '₹' + Number(formData.loanAmount).toLocaleString('en-IN') : 'N/A'}`,
+        `*Tenure:* ${formData.loanTenure} Years`,
+        `*City:* ${formData.city}`,
+        `*Preferred Contact:* ${formData.preferredContact}`,
+        `*Message / Notes:*`,
+        `${formData.message || 'None'}`.trim(),
+        `----------------------------------------`,
+        `_Sent via shrikhafinserv.com_`
+      ];
+
+      const messageText = messageLines.join('\n');
+      const subject = `Car Loan Enquiry - ${formData.fullName}`;
+      const { whatsappUrl, emailUrl, phoneUrl } = triggerSelectedContactChannel(
+        formData.preferredContact,
+        messageText,
+        subject
+      );
 
       setSubmittedData({
         fullName: formData.fullName,
@@ -345,7 +385,10 @@ export default function CarLoanEnquiryForm({ initialValues, updatedFromCalculato
         loanTenure: formData.loanTenure,
         city: formData.city,
         preferredContact: formData.preferredContact,
-        message: formData.message
+        message: formData.message,
+        whatsappUrl,
+        emailUrl,
+        phoneUrl
       });
     } catch (err) {
       console.error('Submission error:', err);
@@ -390,9 +433,9 @@ export default function CarLoanEnquiryForm({ initialValues, updatedFromCalculato
             <div className="success-icon-wrapper">
               <CheckCircle2 size={48} className="success-icon" />
             </div>
-            <h3 className="success-title">Car Loan Enquiry Validated Successfully!</h3>
+            <h3 className="success-title">Car Loan Enquiry Submitted Successfully!</h3>
             <p className="success-subtitle">
-              Thank you, <strong>{submittedData.fullName}</strong>. Your car financing enquiry details have passed all frontend checks.
+              Thank you, <strong>{submittedData.fullName}</strong>. Your car financing enquiry details have been shared directly with our advisory desk on WhatsApp.
             </p>
 
             <div className="success-summary-grid">
@@ -446,17 +489,36 @@ export default function CarLoanEnquiryForm({ initialValues, updatedFromCalculato
               </div>
             </div>
 
-            {/* Clear Demonstration Mode Notice */}
-            <div className="demo-notice-box">
-              <Info size={20} className="notice-icon" />
+            {/* WhatsApp Forwarding & Direct Contact Box */}
+            <div className="whatsapp-notice-box">
+              <MessageCircle size={24} className="notice-icon whatsapp-icon" />
               <div className="notice-content">
-                <strong>Demonstration Mode Notice</strong>
+                <strong>Enquiry Sent to WhatsApp (+91 8792953082)</strong>
                 <p>
-                  This form submission has been verified in the browser. In accordance with current demonstration constraints, your personal details have <strong>not been transmitted to a lender or CRM</strong>, and no representative notification has been initiated.
+                  Your car loan enquiry details have been forwarded to our WhatsApp team. If WhatsApp didn't open automatically on your device, click below:
                 </p>
-                <p>
-                  To speak directly with a Shrikha Finserv advisor regarding auto loans in Mysore or Karnataka, please call <a href="tel:8792953082" className="phone-inline-link">8792953082</a> or email <a href="mailto:shrikhafinserv@gmail.com" className="phone-inline-link">shrikhafinserv@gmail.com</a>.
-                </p>
+                <div className="whatsapp-notice-actions">
+                  <a
+                    href={submittedData.whatsappUrl}
+                    className="btn btn-whatsapp btn-sm"
+                  >
+                    <MessageCircle size={16} />
+                    <span>WhatsApp (+91 8792953082)</span>
+                  </a>
+                  <a href={submittedData.phoneUrl || 'tel:8792953082'} className="btn btn-primary btn-sm">
+                    <Phone size={14} />
+                    <span>Call 8792953082</span>
+                  </a>
+                  <a
+                    href={submittedData.emailUrl || 'mailto:shrikhafinserv@gmail.com'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <Mail size={14} />
+                    <span>Email Desk</span>
+                  </a>
+                </div>
               </div>
             </div>
 

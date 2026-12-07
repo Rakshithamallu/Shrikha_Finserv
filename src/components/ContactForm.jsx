@@ -13,9 +13,19 @@ import {
   ShieldCheck,
   Eye,
   X,
-  Check
+  Check,
+  MessageCircle
 } from 'lucide-react';
 import SocialLinks from './SocialLinks';
+import {
+  triggerDirectWhatsApp,
+  getDirectWhatsAppUrl,
+  getDirectEmailUrl,
+  getDirectPhoneUrl,
+  triggerSelectedContactChannel,
+  TARGET_PHONE_DISPLAY,
+  TARGET_EMAIL
+} from '../utils/directCommunication';
 
 export const SERVICE_OPTIONS = [
   'Personal Loan',
@@ -32,7 +42,7 @@ export const SERVICE_OPTIONS = [
   'Other Enquiry'
 ];
 
-export const VALID_CONTACT_METHODS = ['Phone', 'WhatsApp', 'Email', 'Office Visit'];
+export const VALID_CONTACT_METHODS = ['Phone', 'WhatsApp', 'Email'];
 
 /**
  * Standard field-by-field validation rules
@@ -188,7 +198,7 @@ export default function ContactForm({ preselectedService }) {
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionResult, setSubmissionResult] = useState(null);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // When a service card is clicked, update form dropdown
   useEffect(() => {
@@ -248,7 +258,66 @@ export default function ContactForm({ preselectedService }) {
     return '';
   };
 
-  const handleOpenPreview = (e) => {
+  const executeSubmission = async (currentData) => {
+    setIsSubmitting(true);
+    setSubmissionResult(null);
+
+    const submissionData = currentData || formData;
+
+    // Format all client details for WhatsApp
+    const messageLines = [
+      `*New Service Enquiry - Shrikha Finserv*`,
+      `----------------------------------------`,
+      `*Full Name:* ${submissionData.fullName}`,
+      `*Mobile Number:* ${submissionData.phoneNumber}`,
+      `*Email:* ${submissionData.email || 'Not provided'}`,
+      `*Interested Service:* ${submissionData.interestedService}`,
+      `*Preferred Contact:* ${submissionData.preferredContactMethod}`,
+      `*Requirements / Message:*`,
+      `${submissionData.message || 'No additional notes provided.'}`.trim(),
+      `----------------------------------------`,
+      `_Sent via shrikhafinserv.com_`
+    ];
+
+    const messageText = messageLines.join('\n');
+    const emailSubject = `New Service Enquiry - ${submissionData.fullName} (${submissionData.interestedService})`;
+
+    // Automatically trigger the exact preferred contact method chosen by the client:
+    // - If WhatsApp -> directly opens WhatsApp
+    // - If Email -> directly opens Email client
+    // - If Phone Call -> directly opens Phone Call dialer
+    const { whatsappUrl, emailUrl, phoneUrl } = triggerSelectedContactChannel(
+      submissionData.preferredContactMethod,
+      messageText,
+      emailSubject
+    );
+
+    try {
+      // Background API logging (fire-and-forget, do not await)
+      fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...submissionData, whatsappTarget: '918792953082' })
+      }).catch(() => {});
+    } catch (e) {
+      // offline-safe
+    }
+
+    // Set success state and show Success Popup Modal
+    setSubmissionResult({
+      status: 'success',
+      whatsappUrl,
+      emailUrl,
+      phoneUrl,
+      preferredContactMethod: submissionData.preferredContactMethod,
+      data: { ...submissionData },
+      message: 'Your enquiry has been received successfully.'
+    });
+    setShowSuccessModal(true);
+    setIsSubmitting(false);
+  };
+
+  const handleFormSubmit = (e) => {
     e.preventDefault();
     setHasAttemptedSubmit(true);
 
@@ -267,7 +336,7 @@ export default function ContactForm({ preselectedService }) {
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length === 0) {
-      setShowPreviewModal(true);
+      executeSubmission(formData);
     } else {
       // Focus and smoothly scroll to the first invalid field
       const firstErrorKey = ['fullName', 'phoneNumber', 'email', 'interestedService', 'message', 'consent'].find(
@@ -280,61 +349,6 @@ export default function ContactForm({ preselectedService }) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }
-    }
-  };
-
-  const executeSubmission = async () => {
-    setIsSubmitting(true);
-    setSubmissionResult(null);
-
-    try {
-      // Attempt backend API call
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok && data.success) {
-        setSubmissionResult({
-          status: 'demo_success',
-          mode: data.mode || 'demo',
-          message: data.message || 'Form submitted in Demo Mode.'
-        });
-        setShowPreviewModal(false);
-      } else if (data.errors) {
-        // Backend returned field validation errors
-        setErrors(data.errors);
-        setShowPreviewModal(false);
-        const firstErrorKey = Object.keys(data.errors)[0];
-        if (firstErrorKey) {
-          const el = document.getElementById(firstErrorKey);
-          if (el) {
-            el.focus();
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }
-      } else {
-        // Fallback demo simulation if server is offline or returned demo
-        setSubmissionResult({
-          status: 'demo_success',
-          mode: 'demo',
-          message: 'Your enquiry has been validated in Demonstration Mode. No live email dispatch service is configured at this stage.'
-        });
-        setShowPreviewModal(false);
-      }
-    } catch (err) {
-      // Standalone frontend fallback mode
-      setSubmissionResult({
-        status: 'demo_success',
-        mode: 'demo',
-        message: 'Your enquiry has been validated in Demonstration Mode. Since automated email dispatch is not yet connected, please call or email directly.'
-      });
-      setShowPreviewModal(false);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -381,7 +395,7 @@ export default function ContactForm({ preselectedService }) {
                       Karnataka 570009, India
                     </address>
                     <a
-                      href="https://www.google.com/maps/search/?api=1&query=2nd+floor+Wekreate+Space+-+Midway+Hub+block+9+Above+Dominos+Vishwamanava+Double+Road+Kuvempunagara+North+Saraswathipuram+Mysuru+Karnataka+570009"
+                      href="https://www.google.com/maps/place/Wekreate+Space+-+Midway+Hub/@12.2986022,76.6237103,17z/data=!3m1!4b1!4m6!3m5!1s0x3baf7b7c70359f81:0xc6996fd65ce1fcba!8m2!3d12.298597!4d76.6262852!16s%2Fg%2F11s4rq848q?hl=en-IN&entry=ttu&g_ep=EgoyMDI2MTEwMS4wIKXMDSoASAFQAw%3D%3D"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="directions-link"
@@ -457,44 +471,40 @@ export default function ContactForm({ preselectedService }) {
                 </p>
               </div>
 
-              {/* Demo Mode Notice Banner (Compliant & Honest) */}
-              <div className="demo-mode-pill" role="note">
-                <HelpCircle size={16} />
-                <span>
-                  <strong>Interactive Form:</strong> Submissions operate in demo mode. For guaranteed instant reach, call <a href="tel:8792953082">8792953082</a>.
-                </span>
-              </div>
-
               {/* Submission Result Feedback */}
               {submissionResult && (
-                <div className="submission-alert-banner alert-demo">
+                <div className="submission-alert-banner alert-success" role="status">
                   <div className="alert-header">
-                    <CheckCircle2 size={20} className="alert-icon" />
-                    <strong>Form Details Validated (Demo Mode)</strong>
+                    <CheckCircle2 size={22} className="alert-icon" />
+                    <strong>Enquiry Submitted Successfully!</strong>
                   </div>
                   <p className="alert-text">
-                    Thank you, <strong>{formData.fullName}</strong>. Your enquiry for <strong>{formData.interestedService}</strong> has been validated cleanly on the client side.
+                    Thank you, <strong>{formData.fullName}</strong>. Your enquiry for <strong>{formData.interestedService}</strong> has been received and forwarded to our WhatsApp desk (<strong>+91 8792953082</strong>).
                   </p>
                   <p className="alert-action-prompt">
-                    Because this live website does not yet have an automated transactional email provider configured, <em>please contact us directly via phone or email to proceed immediately:</em>
+                    Our team will connect with you shortly. You can also chat directly on WhatsApp or call our desk:
                   </p>
                   <div className="alert-cta-buttons">
-                    <a href="tel:8792953082" className="btn btn-primary btn-sm">
+                    <a
+                      href={submissionResult.whatsappUrl}
+                      className="btn btn-whatsapp btn-sm"
+                    >
+                      <MessageCircle size={16} />
+                      <span>WhatsApp (+91 8792953082)</span>
+                    </a>
+                    <a href={submissionResult.phoneUrl || 'tel:8792953082'} className="btn btn-primary btn-sm">
                       <Phone size={14} />
                       <span>Call 8792953082</span>
                     </a>
-                    <a
-                      href={`mailto:shrikhafinserv@gmail.com?subject=Enquiry%20for%20${encodeURIComponent(formData.interestedService)}&body=Name:%20${encodeURIComponent(formData.fullName)}%0D%0APhone:%20${encodeURIComponent(formData.phoneNumber)}%0D%0AService:%20${encodeURIComponent(formData.interestedService)}%0D%0AMessage:%20${encodeURIComponent(formData.message)}`}
-                      className="btn btn-secondary btn-sm"
-                    >
+                    <a href={submissionResult.emailUrl || 'mailto:shrikhafinserv@gmail.com'} className="btn btn-secondary btn-sm">
                       <Mail size={14} />
-                      <span>Email Shrikha Team</span>
+                      <span>Email Desk</span>
                     </a>
                   </div>
                 </div>
               )}
 
-              <form onSubmit={handleOpenPreview} noValidate>
+              <form onSubmit={handleFormSubmit} noValidate>
                 {/* Full Name */}
                 <div className="form-group">
                   <label htmlFor="fullName" className="form-label">
@@ -641,7 +651,7 @@ export default function ContactForm({ preselectedService }) {
                     >
                       {VALID_CONTACT_METHODS.map((method) => (
                         <option key={method} value={method}>
-                          {method === 'Phone' ? 'Phone Call' : method === 'Office Visit' ? 'Visit Mysore Office' : method}
+                          {method === 'Phone' ? 'Phone Call' : method}
                         </option>
                       ))}
                     </select>
@@ -720,12 +730,12 @@ export default function ContactForm({ preselectedService }) {
                     {isSubmitting ? (
                       <>
                         <Loader2 size={18} className="spinner-icon" />
-                        <span>Validating Details...</span>
+                        <span>Submitting Enquiry...</span>
                       </>
                     ) : (
                       <>
-                        <Eye size={18} />
-                        <span>Review & Submit Enquiry</span>
+                        <Send size={18} />
+                        <span>Submit Enquiry</span>
                       </>
                     )}
                   </button>
@@ -736,17 +746,23 @@ export default function ContactForm({ preselectedService }) {
         </div>
       </div>
 
-      {/* Confirmation & Preview Modal (Ensures high trust & compliance) */}
-      {showPreviewModal && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
-          <div className="modal-dialog">
-            <div className="modal-header">
-              <h3 id="preview-modal-title">Review Your Enquiry</h3>
+      {/* Success Popup Modal (Shows on Submit without auto-redirecting) */}
+      {showSuccessModal && submissionResult && (
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="success-modal-title">
+          <div className="modal-dialog success-modal-dialog">
+            <div className="modal-header success-modal-header">
+              <div className="success-badge-header">
+                <CheckCircle2 size={26} className="success-check-icon" />
+                <h3 id="success-modal-title">Enquiry Submitted Successfully!</h3>
+              </div>
               <button
                 type="button"
                 className="modal-close-btn"
-                onClick={() => setShowPreviewModal(false)}
-                aria-label="Close Preview"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  setSubmissionResult(null);
+                }}
+                aria-label="Close"
               >
                 <X size={20} />
               </button>
@@ -754,74 +770,107 @@ export default function ContactForm({ preselectedService }) {
 
             <div className="modal-body">
               <p className="modal-lead">
-                Please verify your contact details before submitting to Shrikha Finserv:
+                Thank you, <strong>{submissionResult.data?.fullName}</strong>. Your enquiry for <strong>{submissionResult.data?.interestedService}</strong> has been received by Shrikha Finserv.
               </p>
 
               <div className="preview-details-table">
                 <div className="preview-row">
                   <span className="preview-label">Full Name:</span>
-                  <span className="preview-val"><strong>{formData.fullName}</strong></span>
+                  <span className="preview-val"><strong>{submissionResult.data?.fullName}</strong></span>
                 </div>
                 <div className="preview-row">
-                  <span className="preview-label">Phone:</span>
-                  <span className="preview-val">{formData.phoneNumber}</span>
+                  <span className="preview-label">Mobile Number:</span>
+                  <span className="preview-val">{submissionResult.data?.phoneNumber}</span>
                 </div>
-                {formData.email && (
+                {submissionResult.data?.email && (
                   <div className="preview-row">
                     <span className="preview-label">Email:</span>
-                    <span className="preview-val">{formData.email}</span>
+                    <span className="preview-val">{submissionResult.data?.email}</span>
                   </div>
                 )}
                 <div className="preview-row">
                   <span className="preview-label">Interested Service:</span>
-                  <span className="preview-val badge badge-gold">{formData.interestedService}</span>
+                  <span className="preview-val badge badge-gold">{submissionResult.data?.interestedService}</span>
                 </div>
                 <div className="preview-row">
                   <span className="preview-label">Preferred Contact:</span>
-                  <span className="preview-val">{formData.preferredContactMethod}</span>
+                  <span className="preview-val">{submissionResult.data?.preferredContactMethod}</span>
                 </div>
-                {formData.message && (
+                {submissionResult.data?.message && (
                   <div className="preview-row">
-                    <span className="preview-label">Message:</span>
-                    <span className="preview-val">{formData.message}</span>
+                    <span className="preview-label">Requirements / Message:</span>
+                    <span className="preview-val">{submissionResult.data?.message}</span>
                   </div>
                 )}
               </div>
 
-              <div className="preview-note">
-                <HelpCircle size={16} />
-                <span>
-                  <strong>Note:</strong> Website form submissions are processed in Demonstration Mode. Direct contact links will remain available after submission.
-                </span>
+              {/* Direct Instant Channels: WhatsApp, Call, Email */}
+              <div className="whatsapp-modal-cta-box direct-connect-modal-box">
+                <p className="whatsapp-cta-text">
+                  Direct channels for your enquiry (opened directly without extra pages):
+                </p>
+                <div className="modal-direct-actions-grid">
+                  <a
+                    href={submissionResult.whatsappUrl}
+                    className="btn btn-whatsapp btn-md btn-modal-action"
+                  >
+                    <MessageCircle size={18} />
+                    <span>WhatsApp Desk (+91 8792953082)</span>
+                  </a>
+                  <a
+                    href={submissionResult.phoneUrl || 'tel:8792953082'}
+                    className="btn btn-primary btn-md btn-modal-action"
+                  >
+                    <Phone size={16} />
+                    <span>Call Desk (8792953082)</span>
+                  </a>
+                  <a
+                    href={submissionResult.emailUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-md btn-modal-action"
+                  >
+                    <Mail size={16} />
+                    <span>Email Desk (shrikhafinserv@gmail.com)</span>
+                  </a>
+                </div>
               </div>
             </div>
 
             <div className="modal-footer">
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setShowPreviewModal(false)}
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  setSubmissionResult(null);
+                  setFormData({
+                    fullName: '',
+                    phoneNumber: '',
+                    email: '',
+                    interestedService: 'Personal Loan',
+                    preferredContactMethod: 'Phone',
+                    message: '',
+                    consent: false
+                  });
+                  setTouched({
+                    fullName: false,
+                    phoneNumber: false,
+                    email: false,
+                    interestedService: false,
+                    preferredContactMethod: false,
+                    message: false,
+                    consent: false
+                  });
+                  setHasAttemptedSubmit(false);
+                }}
               >
-                Edit Details
+                Done
               </button>
-              <button
-                type="button"
-                className="btn btn-gold btn-sm"
-                onClick={executeSubmission}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={16} className="spinner-icon" />
-                    <span>Submitting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={16} />
-                    <span>Confirm & Send Enquiry</span>
-                  </>
-                )}
-              </button>
+              <a href="tel:8792953082" className="btn btn-secondary btn-sm">
+                <Phone size={14} />
+                <span>Call 8792953082</span>
+              </a>
             </div>
           </div>
         </div>

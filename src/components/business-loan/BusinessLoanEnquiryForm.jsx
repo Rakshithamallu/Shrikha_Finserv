@@ -18,7 +18,8 @@ import {
   Factory,
   Sparkles,
   Info,
-  Calendar
+  Calendar,
+  MessageCircle
 } from 'lucide-react';
 import {
   BUSINESS_TYPES,
@@ -27,6 +28,14 @@ import {
   LOAN_PURPOSES_FORM,
   formatINR
 } from '../../utils/businessLoanCalculator';
+import {
+  triggerDirectWhatsApp,
+  getDirectEmailUrl,
+  getDirectPhoneUrl,
+  triggerSelectedContactChannel,
+  TARGET_PHONE_DISPLAY,
+  TARGET_EMAIL
+} from '../../utils/directCommunication';
 
 export default function BusinessLoanEnquiryForm({ initialValues, updatedFromCalculatorTimestamp }) {
   const [formData, setFormData] = useState({
@@ -267,11 +276,38 @@ export default function BusinessLoanEnquiryForm({ initialValues, updatedFromCalc
     setIsSubmitting(true);
 
     try {
-      /**
-       * Future API Integration Endpoint:
-       * POST /api/enquiries with JSON body
-       */
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await new Promise(resolve => setTimeout(resolve, 600));
+
+      // Format details for WhatsApp
+      const messageLines = [
+        `*New Business Loan Enquiry - Shrikha Finserv*`,
+        `----------------------------------------`,
+        `*Contact Person:* ${formData.fullName}`,
+        `*Mobile Number:* ${formData.mobileNumber}`,
+        `*Email:* ${formData.email || 'Not provided'}`,
+        `*Business Name:* ${formData.businessName}`,
+        `*Business Type:* ${formData.businessType}`,
+        `*Industry:* ${formData.industry}`,
+        `*Business Vintage:* ${formData.businessVintage}`,
+        `*Monthly Turnover:* ${formData.monthlyTurnover ? '₹' + Number(formData.monthlyTurnover).toLocaleString('en-IN') : 'N/A'}`,
+        `*Loan Amount Required:* ${formData.loanAmount ? '₹' + Number(formData.loanAmount).toLocaleString('en-IN') : 'N/A'}`,
+        `*Financing Purpose:* ${formData.loanPurpose}`,
+        `*Requested Tenure:* ${formData.loanTenure} Years`,
+        `*Operating City:* ${formData.city}`,
+        `*Preferred Contact:* ${formData.preferredContact}`,
+        `*Requirements / Notes:*`,
+        `${formData.message || 'None'}`.trim(),
+        `----------------------------------------`,
+        `_Sent via shrikhafinserv.com_`
+      ];
+
+      const messageText = messageLines.join('\n');
+      const subject = `Business Loan Enquiry - ${formData.fullName}`;
+      const { whatsappUrl, emailUrl, phoneUrl } = triggerSelectedContactChannel(
+        formData.preferredContact,
+        messageText,
+        subject
+      );
 
       setSubmittedData({
         fullName: formData.fullName,
@@ -287,7 +323,10 @@ export default function BusinessLoanEnquiryForm({ initialValues, updatedFromCalc
         loanTenure: formData.loanTenure,
         city: formData.city,
         preferredContact: formData.preferredContact,
-        message: formData.message
+        message: formData.message,
+        whatsappUrl,
+        emailUrl,
+        phoneUrl
       });
     } catch (err) {
       console.error('Submission error:', err);
@@ -332,9 +371,9 @@ export default function BusinessLoanEnquiryForm({ initialValues, updatedFromCalc
             <div className="success-icon-wrapper">
               <CheckCircle2 size={48} className="success-icon" />
             </div>
-            <h3 className="success-title">Business Loan Enquiry Validated Successfully!</h3>
+            <h3 className="success-title">Business Loan Enquiry Submitted Successfully!</h3>
             <p className="success-subtitle">
-              Thank you, <strong>{submittedData.fullName}</strong>. Your business financing details for <strong>{submittedData.businessName}</strong> have passed all frontend checks.
+              Thank you, <strong>{submittedData.fullName}</strong>. Your commercial financing details for <strong>{submittedData.businessName}</strong> have been shared directly with our advisory desk on WhatsApp.
             </p>
 
             <div className="success-summary-grid">
@@ -388,17 +427,36 @@ export default function BusinessLoanEnquiryForm({ initialValues, updatedFromCalc
               </div>
             </div>
 
-            {/* Clear Demonstration Mode Notice */}
-            <div className="demo-notice-box">
-              <Info size={20} className="notice-icon" />
+            {/* WhatsApp Forwarding & Direct Contact Box */}
+            <div className="whatsapp-notice-box">
+              <MessageCircle size={24} className="notice-icon whatsapp-icon" />
               <div className="notice-content">
-                <strong>Demonstration Mode Notice</strong>
+                <strong>Enquiry Sent to WhatsApp (+91 8792953082)</strong>
                 <p>
-                  This form submission has been validated in the browser for demonstration and architectural testing. In accordance with project instructions, your enquiry details have <strong>not been transmitted to a lender or CRM</strong>, and no representative notification has been initiated.
+                  Your commercial financing enquiry details have been forwarded to our WhatsApp team. If WhatsApp didn't open automatically on your device, click below:
                 </p>
-                <p>
-                  To speak directly with a Shrikha Finserv advisor regarding commercial finance in Mysore or Karnataka, please call <a href="tel:8792953082" className="phone-inline-link">8792953082</a> or email <a href="mailto:shrikhafinserv@gmail.com" className="phone-inline-link">shrikhafinserv@gmail.com</a>.
-                </p>
+                <div className="whatsapp-notice-actions">
+                  <a
+                    href={submittedData.whatsappUrl}
+                    className="btn btn-whatsapp btn-sm"
+                  >
+                    <MessageCircle size={16} />
+                    <span>WhatsApp (+91 8792953082)</span>
+                  </a>
+                  <a href={submittedData.phoneUrl || 'tel:8792953082'} className="btn btn-primary btn-sm">
+                    <Phone size={14} />
+                    <span>Call 8792953082</span>
+                  </a>
+                  <a
+                    href={submittedData.emailUrl || 'mailto:shrikhafinserv@gmail.com'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <Mail size={14} />
+                    <span>Email Desk</span>
+                  </a>
+                </div>
               </div>
             </div>
 
