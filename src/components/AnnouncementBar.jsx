@@ -1,5 +1,6 @@
 import React from 'react';
-import { Phone, MapPin, Clock } from 'lucide-react';
+import { Phone, Clock } from 'lucide-react';
+import SocialLinks from './SocialLinks';
 
 export default function AnnouncementBar() {
   return (
@@ -26,6 +27,8 @@ export default function AnnouncementBar() {
             <Phone size={13} aria-hidden="true" />
             <span>8792953082</span>
           </a>
+          <span className="announcement-divider announcement-social-divider" aria-hidden="true">|</span>
+          <SocialLinks variant="announcement" iconSize={13} />
         </div>
       </div>
     </div>

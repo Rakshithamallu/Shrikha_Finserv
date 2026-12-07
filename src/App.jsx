@@ -8,6 +8,7 @@ import Services from './components/Services';
 import WhyChooseUs from './components/WhyChooseUs';
 import HowItWorks from './components/HowItWorks';
 import CTASection from './components/CTASection';
+import Blog from './components/Blog';
 import FAQ from './components/FAQ';
 import ContactForm from './components/ContactForm';
 import Location from './components/Location';
@@ -20,7 +21,7 @@ import BusinessLoanPage from './components/business-loan/BusinessLoanPage';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { ArrowUp, MessageCircle } from 'lucide-react';
 
-const SECTIONS = ['hero', 'about', 'services', 'why-us', 'how-it-works', 'faqs', 'contact', 'location'];
+const SECTIONS = ['hero', 'about', 'services', 'why-us', 'how-it-works', 'blog', 'faqs', 'contact', 'location'];
 
 export default function App() {
   const activeSection = useScrollSpy(SECTIONS, 120);
@@ -328,7 +329,10 @@ export default function App() {
         {/* Section J: Distinctive CTA Banner */}
         <CTASection onEnquireClick={() => handleEnquireService('Personal Loan')} />
 
-        {/* Section K: FAQ Accordion */}
+        {/* Section K: Knowledge Hub & Financial Blog */}
+        <Blog onEnquireClick={(serviceName) => handleEnquireService(serviceName)} />
+
+        {/* Section L: FAQ Accordion */}
         <FAQ />
 
         {/* Section L: Contact & Enquiry Section */}

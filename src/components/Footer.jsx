@@ -1,6 +1,7 @@
 import React from 'react';
 import { Phone, Mail, MapPin, Clock, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { getAssetPath } from '../utils/assetHelper';
+import SocialLinks from './SocialLinks';
 
 export default function Footer({ onOpenLegal, onSelectService }) {
   const scrollTo = (id) => {
@@ -18,6 +19,7 @@ export default function Footer({ onOpenLegal, onSelectService }) {
     { label: 'Services Catalog', id: 'services' },
     { label: 'Why Choose Us', id: 'why-us' },
     { label: 'How It Works', id: 'how-it-works' },
+    { label: 'Financial Blog', id: 'blog' },
     { label: 'FAQs', id: 'faqs' },
     { label: 'Contact Us', id: 'contact' }
   ];
@@ -57,6 +59,10 @@ export default function Footer({ onOpenLegal, onSelectService }) {
             <div className="footer-badge-est">
               <ShieldCheck size={16} />
               <span>Registered in Mysore • Karnataka, India</span>
+            </div>
+            <div className="footer-social-wrap">
+              <span className="footer-social-label">Connect With Us</span>
+              <SocialLinks variant="footer" iconSize={17} />
             </div>
           </div>
 
@@ -111,7 +117,8 @@ export default function Footer({ onOpenLegal, onSelectService }) {
                 <MapPin size={18} className="f-icon" />
                 <span>
                   2nd floor, Wekreate Space - Midway Hub,<br />
-                  block 9, Vishwamanava Double Road,<br />
+                  block 9, Above Dominos,<br />
+                  Vishwamanava Double Road,<br />
                   Kuvempunagara North,<br />
                   Saraswathipuram, Mysuru,<br />
                   Karnataka 570009, India

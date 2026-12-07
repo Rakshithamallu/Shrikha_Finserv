@@ -38,6 +38,7 @@ export default function Navbar({ activeSection, onEnquireClick }) {
     { label: 'Services', href: '#services', id: 'services' },
     { label: 'Why Choose Us', href: '#why-us', id: 'why-us' },
     { label: 'How It Works', href: '#how-it-works', id: 'how-it-works' },
+    { label: 'Blog', href: '#blog', id: 'blog' },
     { label: 'FAQs', href: '#faqs', id: 'faqs' },
     { label: 'Contact', href: '#contact', id: 'contact' }
   ];
@@ -217,8 +218,8 @@ export default function Navbar({ activeSection, onEnquireClick }) {
 
               <p className="mobile-address-preview">
                 2nd floor, Wekreate Space - Midway Hub,<br />
-                Vishwamanava Double Rd, Kuvempunagara North,<br />
-                Saraswathipuram, Mysuru – 570009
+                block 9, Above Dominos, Vishwamanava Double Rd,<br />
+                Kuvempunagara North, Saraswathipuram, Mysuru – 570009
               </p>
             </div>
           </div>

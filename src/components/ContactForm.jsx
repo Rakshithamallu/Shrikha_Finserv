@@ -15,6 +15,7 @@ import {
   X,
   Check
 } from 'lucide-react';
+import SocialLinks from './SocialLinks';
 
 export const SERVICE_OPTIONS = [
   'Personal Loan',
@@ -373,13 +374,14 @@ export default function ContactForm({ preselectedService }) {
                     <address className="info-address">
                       <strong>Shrikha Finserv</strong><br />
                       2nd floor, Wekreate Space - Midway Hub,<br />
-                      block 9, Vishwamanava Double Road,<br />
+                      block 9, Above Dominos,<br />
+                      Vishwamanava Double Road,<br />
                       Kuvempunagara North,<br />
                       Saraswathipuram, Mysuru,<br />
                       Karnataka 570009, India
                     </address>
                     <a
-                      href="https://www.google.com/maps/search/?api=1&query=2nd+floor+Wekreate+Space+-+Midway+Hub+block+9+Vishwamanava+Double+Road+Kuvempunagara+North+Saraswathipuram+Mysuru+Karnataka+570009"
+                      href="https://www.google.com/maps/search/?api=1&query=2nd+floor+Wekreate+Space+-+Midway+Hub+block+9+Above+Dominos+Vishwamanava+Double+Road+Kuvempunagara+North+Saraswathipuram+Mysuru+Karnataka+570009"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="directions-link"
@@ -429,6 +431,12 @@ export default function ContactForm({ preselectedService }) {
                     <span className="info-subtext">Monday through Saturday (IST)</span>
                   </div>
                 </div>
+              </div>
+
+              {/* Official Social Channels */}
+              <div className="contact-social-box">
+                <span className="info-label">Follow Us</span>
+                <SocialLinks variant="contact" showLabels={true} iconSize={16} />
               </div>
 
               {/* Compliance & Privacy Note */}

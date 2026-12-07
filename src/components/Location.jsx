@@ -2,7 +2,7 @@ import React from 'react';
 import { MapPin, Navigation, ExternalLink, Clock, Phone, Bus } from 'lucide-react';
 
 export default function Location() {
-  const directionsUrl = "https://www.google.com/maps/search/?api=1&query=2nd+floor+Wekreate+Space+-+Midway+Hub+block+9+Vishwamanava+Double+Road+Kuvempunagara+North+Saraswathipuram+Mysuru+Karnataka+570009";
+  const directionsUrl = "https://www.google.com/maps/search/?api=1&query=2nd+floor+Wekreate+Space+-+Midway+Hub+block+9+Above+Dominos+Vishwamanava+Double+Road+Kuvempunagara+North+Saraswathipuram+Mysuru+Karnataka+570009";
 
   return (
     <section id="location" className="section section-alt location-section" aria-label="Office Location and Directions">
@@ -26,7 +26,8 @@ export default function Location() {
             <h3 className="location-title">Shrikha Finserv</h3>
             <p className="location-address-text">
               2nd floor, Wekreate Space - Midway Hub,<br />
-              block 9, Vishwamanava Double Road,<br />
+              block 9, Above Dominos,<br />
+              Vishwamanava Double Road,<br />
               Kuvempunagara North,<br />
               Saraswathipuram, Mysuru,<br />
               Karnataka 570009, India
@@ -35,7 +36,7 @@ export default function Location() {
             <div className="landmark-chips-list">
               <div className="landmark-chip">
                 <Navigation size={15} />
-                <span>Landmark: Wekreate Space - Midway Hub, Kuvempunagara North</span>
+                <span>Landmark: Above Dominos, Wekreate Space - Midway Hub</span>
               </div>
               <div className="landmark-chip">
                 <Bus size={15} />
@@ -79,7 +80,7 @@ export default function Location() {
             <div className="map-frame">
               <iframe
                 title="Shrikha Finserv Saraswathipuram Mysore Location Map"
-                src="https://maps.google.com/maps?q=Wekreate%20Space%20-%20Midway%20Hub,%20block%209,%20Vishwamanava%20Double%20Road,%20Kuvempunagara%20North,%20Saraswathipuram,%20Mysuru,%20Karnataka%20570009&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                src="https://maps.google.com/maps?q=Wekreate%20Space%20-%20Midway%20Hub,%20block%209,%20Above%20Dominos,%20Vishwamanava%20Double%20Road,%20Kuvempunagara%20North,%20Saraswathipuram,%20Mysuru,%20Karnataka%20570009&t=&z=16&ie=UTF8&iwloc=&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
