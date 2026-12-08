@@ -3,8 +3,12 @@ import { Phone, Mail, MapPin, Clock, ArrowUpRight, ShieldCheck } from 'lucide-re
 import { getAssetPath } from '../utils/assetHelper';
 import SocialLinks from './SocialLinks';
 
-export default function Footer({ onOpenLegal, onSelectService }) {
+export default function Footer({ onOpenLegal, onSelectService, onNavigateSection }) {
   const scrollTo = (id) => {
+    if (onNavigateSection) {
+      onNavigateSection(id);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       const offset = 80;

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Menu, X, Phone, ArrowRight } from 'lucide-react';
 import { getAssetPath } from '../utils/assetHelper';
 
-export default function Navbar({ activeSection, onEnquireClick }) {
+export default function Navbar({ activeSection, onEnquireClick, onNavigateSection }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -43,9 +43,13 @@ export default function Navbar({ activeSection, onEnquireClick }) {
     { label: 'Contact', href: '#contact', id: 'contact' }
   ];
 
-  const handleLinkClick = (e, href) => {
+  const handleLinkClick = (e, href, id) => {
     e.preventDefault();
     setMobileMenuOpen(false);
+    if (onNavigateSection) {
+      onNavigateSection(id || href.replace('#', ''));
+      return;
+    }
     const targetElement = document.querySelector(href);
     if (targetElement) {
       const headerOffset = 80;
@@ -78,7 +82,7 @@ export default function Navbar({ activeSection, onEnquireClick }) {
         <a
           href="#hero"
           className="navbar-brand"
-          onClick={(e) => handleLinkClick(e, '#hero')}
+          onClick={(e) => handleLinkClick(e, '#hero', 'hero')}
           aria-label="Shrikha Finserv Home"
         >
           <img
@@ -103,7 +107,7 @@ export default function Navbar({ activeSection, onEnquireClick }) {
                   <a
                     href={link.href}
                     className={`nav-link ${isActive ? 'is-active' : ''}`}
-                    onClick={(e) => handleLinkClick(e, link.href)}
+                    onClick={(e) => handleLinkClick(e, link.href, link.id)}
                   >
                     {link.label}
                   </a>
@@ -188,7 +192,7 @@ export default function Navbar({ activeSection, onEnquireClick }) {
                     <a
                       href={link.href}
                       className={`mobile-nav-link ${activeSection === link.id ? 'is-active' : ''}`}
-                      onClick={(e) => handleLinkClick(e, link.href)}
+                      onClick={(e) => handleLinkClick(e, link.href, link.id)}
                     >
                       {link.label}
                     </a>

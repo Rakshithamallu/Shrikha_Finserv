@@ -9,6 +9,8 @@ import WhyChooseUs from './components/WhyChooseUs';
 import HowItWorks from './components/HowItWorks';
 import CTASection from './components/CTASection';
 import Blog from './components/Blog';
+import BlogArticlePage from './components/BlogArticlePage';
+import { BLOG_POSTS } from './data/blogPosts';
 import FAQ from './components/FAQ';
 import ContactForm from './components/ContactForm';
 import Location from './components/Location';
@@ -106,6 +108,22 @@ export default function App() {
     );
   })();
 
+  // Check if current route corresponds to a dedicated Blog Article page
+  const activeBlogPost = (() => {
+    const p = (currentPath || '').toLowerCase().replace(/\/+$/, '');
+    const h = (currentHash || '').toLowerCase().replace(/\/+$/, '');
+    let slug = '';
+    const pathMatch = p.match(/\/blog\/([^/]+)$/);
+    if (pathMatch) {
+      slug = pathMatch[1];
+    } else if (h.startsWith('#/blog/')) {
+      slug = h.slice('#/blog/'.length);
+    } else if (h.startsWith('#blog/')) {
+      slug = h.slice('#blog/'.length);
+    }
+    return slug ? BLOG_POSTS.find((item) => item.id.toLowerCase() === slug) || null : null;
+  })();
+
   // Listen for browser Back/Forward (popstate)
   useEffect(() => {
     const handlePopState = () => {
@@ -139,10 +157,12 @@ export default function App() {
       document.title = 'Home Loan Enquiry & EMI Calculator | Shrikha Finserv';
     } else if (isPersonalLoanPage) {
       document.title = 'Personal Loan Enquiry & EMI Calculator | Shrikha Finserv';
+    } else if (activeBlogPost) {
+      document.title = `${activeBlogPost.title} | Shrikha Finserv`;
     } else {
       document.title = 'Shrikha Finserv | Loans, Insurance & Financial Services in Mysore';
     }
-  }, [isBusinessLoanPage, isCarLoanPage, isHomeLoanPage, isPersonalLoanPage]);
+  }, [isBusinessLoanPage, isCarLoanPage, isHomeLoanPage, isPersonalLoanPage, activeBlogPost]);
 
   // Back to top scroll watcher
   useEffect(() => {
@@ -284,6 +304,25 @@ export default function App() {
     );
   }
 
+  // If viewing a dedicated Blog Article page
+  if (activeBlogPost) {
+    return (
+      <BlogArticlePage
+        post={activeBlogPost}
+        onNavigateHome={(anchorId) => {
+          navigateTo(anchorId ? `/#${anchorId}` : '/', anchorId);
+        }}
+        onSelectArticle={(postId) => {
+          navigateTo(`/blog/${postId}`);
+        }}
+        onEnquireFromArticle={(serviceName) => {
+          setPreselectedService(serviceName || 'Personal Loan');
+          navigateTo('/#contact', 'contact');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-wrapper">
       {/* Section A: Announcement Bar */}
@@ -330,7 +369,10 @@ export default function App() {
         <CTASection onEnquireClick={() => handleEnquireService('Personal Loan')} />
 
         {/* Section K: Knowledge Hub & Financial Blog */}
-        <Blog onEnquireClick={(serviceName) => handleEnquireService(serviceName)} />
+        <Blog
+          onOpenArticle={(postId) => navigateTo(`/blog/${postId}`)}
+          onEnquireClick={(serviceName) => handleEnquireService(serviceName)}
+        />
 
         {/* Section L: FAQ Accordion */}
         <FAQ />
